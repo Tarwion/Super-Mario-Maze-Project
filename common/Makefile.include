@@ -1,0 +1,27 @@
+# Makefile for HY220 Simulators
+# Supported: verilator, vivado, icarus
+#
+# Author: HY220 - Digital Circuits Lab
+# Email:  hy220@csd.uoc.gr
+# Date:   Spring 2025
+#
+HY220_TOOLS_DIR?=/eda/hy220/tools
+HY220_SIMULATOR?=
+
+ifeq      ($(HY220_SIMULATOR),vivado)
+else ifeq ($(HY220_SIMULATOR),verilator)
+else ifeq ($(HY220_SIMULATOR),icarus)
+else
+  $(error "Unknown Simulator [$(HY220_SIMULATOR)]. You have to set the environment variable HY220_SIMULATOR to one of the following values: [verilator, vivado, icarus]. e.g. export HY220_SIMULATOR=verilator")
+endif 
+
+include $(HY220_TOOLS_DIR)/common/Makefile.$(HY220_SIMULATOR).include
+
+info:
+	@echo "------------------------------------------------------------"
+	@echo "MAKEFILE INFORMATION"
+	@echo "------------------------------------------------------------"
+	@echo "HY220_TOOLS_DIR: $(HY220_TOOLS_DIR)"
+	@echo "HY220_SIMULATOR: $(HY220_SIMULATOR)"
+	@echo "------------------------------------------------------------"
+

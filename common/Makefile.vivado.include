@@ -1,0 +1,83 @@
+# Makefile for Xilinx/AMD Vivado Simulator 
+#
+# Author: HY220 - Digital Circuits Lab
+# Email:  hy220@csd.uoc.gr
+# Date:   Spring 2025
+#
+EXTRA_FLAGS?=
+
+HY220_COMMON?=$(HY220_TOOLS_DIR)/common
+
+LOGFILE?=simoutput.txt
+WAVESFILE=tb_waves.vcd
+
+WORKLIB?=hy220
+
+XVLOG_FLAGS=   -nolog -sv -work $(WORKLIB)
+XELAB_FLAGS=   -nolog --debug all -timescale 1ns/1ns
+XELAB_FLAGS_Q= -log $(LOGFILE) --debug all -timescale 1ns/1ns -a -R
+XSIM_FLAGS=    -log $(LOGFILE) -tclbatch $(HY220_COMMON)/xsim_default.tcl
+XSIM_FLAGS_G=  -log $(LOGFILE) -gui
+
+.PHONY: all info comp elab runq run gui waves gwaves clean
+
+all: info runq
+
+comp: $(SRCS)
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Compiling SystemVerilog Files:" $^
+	@echo "------------------------------------------------------------"
+	@xvlog $(XVLOG_FLAGS) $^
+
+elab: comp
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Elaborating Top Module:" $(TOP_MODULE)
+	@echo "------------------------------------------------------------"
+	@xelab $(XELAB_FLAGS) $(WORKLIB).$(TOP_MODULE)
+
+runq: comp
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Simulating Quickly Top Module:" $(TOP_MODULE)
+	@echo "------------------------------------------------------------"
+	@xelab $(XELAB_FLAGS_Q) $(WORKLIB).$(TOP_MODULE)
+
+run: elab
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Simulating Top Module:" $(TOP_MODULE)
+	@echo "------------------------------------------------------------"
+	@xsim $(XSIM_FLAGS) $(WORKLIB).$(TOP_MODULE)
+
+gui: elab
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Opening GUI to simulate Top Module:" $(TOP_MODULE)
+	@echo "------------------------------------------------------------"
+	@xsim $(XSIM_FLAGS_G) $(WORKLIB).$(TOP_MODULE)
+
+waves: $(WORKLIB).$(TOP_MODULE).wdb
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Opening Vivado GUI with Waveform:" $<
+	@echo "------------------------------------------------------------"
+	@xsim $(XSIM_FLAGS_G) $<
+
+gwaves: $(WAVESFILE)
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Opening GTKWave GUI with Waveform:" $<
+	@echo "------------------------------------------------------------"
+	@gtkwave $< &
+
+clean:
+	\rm -f *.log
+	\rm -f *.pb
+	\rm -f *.jou
+	\rm -f *.wdb
+	\rm -f *.vcd
+	\rm -f axsim.sh
+	\rm -rf xsim.dir
+	\rm -rf .Xil 

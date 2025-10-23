@@ -1,0 +1,54 @@
+# Makefile for Verilator Simulator 
+#
+# Author: HY220 - Digital Circuits Lab
+# Email:  hy220@csd.uoc.gr
+# Date:   Spring 2025
+#
+EXTRA_FLAGS?=
+
+LOGFILE?=simoutput.txt
+WAVESFILE=tb_waves.vcd
+
+WORKLIB?=hy220
+WORKLIB_DIR=$(WORKLIB)_obj
+WORKLIB_BIN=$(WORKLIB)_sim
+
+#a small patch to avoid issues with Vivado libraries
+#LD_LIB_FIX=LD_LIBRARY_PATH=/usr/lib:/usr/local/lib
+LD_LIB_FIX=
+
+VLT_FLAGS= --binary --trace --trace-structs --timescale 1ns/1ns
+VLT_FLAGS+= --Mdir $(WORKLIB_DIR) -o $(WORKLIB_BIN) --top-module $(TOP_MODULE)
+VLT_FLAGS+= $(EXTRA_FLAGS)
+
+.PHONY: all info comp run gwaves clean
+
+all: info run
+
+comp: $(SRCS)
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Compiling SystemVerilog Files:" $^
+	@echo "------------------------------------------------------------"
+	@verilator $(VLT_FLAGS) $^
+
+run: comp
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Simulating Top Module:" $(TOP_MODULE)
+	@echo "------------------------------------------------------------"
+	@echo "############################################################" >> $(LOGFILE)
+	@date >> $(LOGFILE) && uname -a >> $(LOGFILE) && id >> $(LOGFILE)
+	@echo "############################################################" >> $(LOGFILE)
+	@$(LD_LIB_FIX) $(WORKLIB_DIR)/$(WORKLIB_BIN) | tee -a $(LOGFILE)
+
+gwaves: $(WAVESFILE)
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Opening GTKWave GUI with Waveform:" $<
+	@echo "------------------------------------------------------------"
+	@gtkwave $< &
+
+clean:
+	\rm -rf $(WORKLIB_DIR)
+	\rm -rf $(WAVESFILE)

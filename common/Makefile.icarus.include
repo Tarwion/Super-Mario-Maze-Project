@@ -1,0 +1,52 @@
+# Makefile for Icarus iverilog Simulator 
+#
+# Author: HY220 - Digital Circuits Lab
+# Email:  hy220@csd.uoc.gr
+# Date:   Spring 2025
+#
+EXTRA_FLAGS?=
+
+LOGFILE?=simoutput.txt
+WAVESFILE=tb_waves.vcd
+
+WORKLIB?=hy220
+WORKLIB_BIN=$(WORKLIB)_sim
+
+#a small patch to avoid issues with Vivado libraries
+#LD_LIB_FIX=LD_LIBRARY_PATH=/usr/lib:/usr/local/lib
+LD_LIB_FIX=
+
+ICA_FLAGS+= -g2012 -o $(WORKLIB_BIN) -s $(TOP_MODULE)
+ICA_FLAGS+= $(EXTRA_FLAGS)
+
+.PHONY: all info comp run gwaves clean
+
+all: info run
+
+comp: $(SRCS)
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Compiling SystemVerilog Files:" $^
+	@echo "------------------------------------------------------------"
+	@iverilog $(ICA_FLAGS) $^
+
+run: comp
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Simulating Top Module:" $(TOP_MODULE)
+	@echo "------------------------------------------------------------"
+	@echo "############################################################" >> $(LOGFILE)
+	@date >> $(LOGFILE) && uname -a >> $(LOGFILE) && id >> $(LOGFILE)
+	@echo "############################################################" >> $(LOGFILE)
+	@$(LD_LIB_FIX) ./$(WORKLIB_BIN) | tee -a $(LOGFILE)
+
+gwaves: $(WAVESFILE)
+	@echo 
+	@echo "------------------------------------------------------------"
+	@echo "Opening GTKWave GUI with Waveform:" $<
+	@echo "------------------------------------------------------------"
+	@gtkwave $< &
+
+clean:
+	\rm -rf $(WORKLIB_BIN)
+	\rm -rf $(WAVESFILE)
